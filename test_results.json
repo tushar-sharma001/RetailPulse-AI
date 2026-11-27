@@ -1,0 +1,411 @@
+{
+ "results": [
+  {
+   "id": "U1",
+   "level": "Unit",
+   "case": "Day-first conversion of Order Date",
+   "expected": "No invalid dates; range 2015-01-03 to 2018-12-30",
+   "actual": "invalid=0; 2015-01-03 to 2018-12-30",
+   "status": "Pass"
+  },
+  {
+   "id": "U2",
+   "level": "Unit",
+   "case": "Shipping days calculation",
+   "expected": "Every value between 0 and 7; mean 3.96",
+   "actual": "min=0, max=7, mean=3.96",
+   "status": "Pass"
+  },
+  {
+   "id": "U3",
+   "level": "Unit",
+   "case": "Error metrics on known values (actual 100, 200, 300; predicted 110, 190, 330)",
+   "expected": "MAE 16.67, RMSE 19.15, MAPE 8.33%",
+   "actual": "MAE 16.67, RMSE 19.15, MAPE 8.33%",
+   "status": "Pass"
+  },
+  {
+   "id": "U4",
+   "level": "Unit",
+   "case": "validate_comparison_df with the correct table",
+   "expected": "True",
+   "actual": "True",
+   "status": "Pass"
+  },
+  {
+   "id": "U5",
+   "level": "Unit",
+   "case": "validate_comparison_df with a table that has the wrong columns",
+   "expected": "False and no crash",
+   "actual": "False",
+   "status": "Pass"
+  },
+  {
+   "id": "U6",
+   "level": "Unit",
+   "case": "get_best_model_row on a table with a known minimum (RMSE 5, 3, 9)",
+   "expected": "Returns model B (RMSE 3)",
+   "actual": "B (RMSE 3.0)",
+   "status": "Pass"
+  },
+  {
+   "id": "U7",
+   "level": "Unit",
+   "case": "get_best_model_row with the wrong table",
+   "expected": "None",
+   "actual": "None",
+   "status": "Pass"
+  },
+  {
+   "id": "U8",
+   "level": "Unit",
+   "case": "Rolling mean uses only earlier months: change June 2018 sales, compare June inputs",
+   "expected": "All June 2018 inputs unchanged; July 2018 inputs change",
+   "actual": "June inputs unchanged=True; July inputs changed=True",
+   "status": "Pass"
+  },
+  {
+   "id": "U9",
+   "level": "Unit",
+   "case": "Rolling_Mean_3 for June 2018 equals the mean of March, April and May 2018",
+   "expected": "Equal",
+   "actual": "46,077.10 vs 46,077.10",
+   "status": "Pass"
+  },
+  {
+   "id": "U10",
+   "level": "Unit",
+   "case": "Trailing Z-score on hand examples",
+   "expected": "First 4 weeks not scored; zero spread not scored; [10,12,8,10,40] gives z = 18.37",
+   "actual": "first four NaN=True; z=18.37; zero-spread week=nan",
+   "status": "Pass"
+  },
+  {
+   "id": "U11",
+   "level": "Unit",
+   "case": "Largest possible |z| for a centred 4-week window that includes the week itself",
+   "expected": "Never above 1.5, so |z| > 2 cannot fire",
+   "actual": "largest |z| in 300 random series = 1.5000",
+   "status": "Pass"
+  },
+  {
+   "id": "M1",
+   "level": "Module",
+   "case": "Data preparation: size, duplicates, missing values",
+   "expected": "9,800 rows, 18 columns, 0 duplicates, 11 missing postal codes",
+   "actual": "9800 rows, 18 columns, 0 duplicates, 11 missing",
+   "status": "Pass"
+  },
+  {
+   "id": "M2",
+   "level": "Module",
+   "case": "Aggregation to monthly and weekly series",
+   "expected": "48 monthly points and 209 weekly points",
+   "actual": "48 monthly, 209 weekly",
+   "status": "Pass"
+  },
+  {
+   "id": "M3",
+   "level": "Module",
+   "case": "Recursive forecast: lag inputs for January, February and March (stub model predicting 1000, 2000, 3000)",
+   "expected": "Jan: Dec, Nov, Oct. Feb: predicted Jan, Dec, Nov. Mar: predicted Feb, predicted Jan, Dec",
+   "actual": "Feb inputs = (1,000, 83,030, 117,938); Mar inputs = (2,000, 1,000, 83,030)",
+   "status": "Pass"
+  },
+  {
+   "id": "M4",
+   "level": "Module",
+   "case": "Overall forecast file",
+   "expected": "3 rows: 31 Jan, 28 Feb and 31 Mar 2019; finite and positive",
+   "actual": "3 rows; ['2019-01-31', '2019-02-28', '2019-03-31']; total 155,505.70",
+   "status": "Pass"
+  },
+  {
+   "id": "M5",
+   "level": "Module",
+   "case": "Segment forecast file",
+   "expected": "7 segments (3 categories, 4 regions) x 3 months = 21 rows",
+   "actual": "21 rows; segments ['Central', 'East', 'Furniture', 'Office Supplies', 'South', 'Technology', 'West']",
+   "status": "Pass"
+  },
+  {
+   "id": "M6",
+   "level": "Module",
+   "case": "Isolation Forest output",
+   "expected": "17 weeks flagged (label -1) out of 209",
+   "actual": "17 rows; labels [np.int64(-1)]",
+   "status": "Pass"
+  },
+  {
+   "id": "M7",
+   "level": "Module",
+   "case": "Trailing Z-score output",
+   "expected": "205 of 209 weeks scored (first four not scored); 40 flagged with |z| > 2",
+   "actual": "scored=205, flagged=40",
+   "status": "Pass"
+  },
+  {
+   "id": "M8",
+   "level": "Module",
+   "case": "Segmentation output",
+   "expected": "17 sub-categories; segment sizes 6, 5, 4, 2; no segment named Low Demand Products",
+   "actual": "17 rows; sizes [2, 4, 5, 6]; segments ['Core Revenue Drivers', 'Fast Growing Products', 'Lower-Revenue Subcategories', 'Premium High-Value Products']",
+   "status": "Pass"
+  },
+  {
+   "id": "M9",
+   "level": "Module",
+   "case": "Model comparison files",
+   "expected": "4 models incl. Seasonal naive; ranked by RMSE; by-horizon file has 12 rows with 8 forecasts each",
+   "actual": "models ['Prophet', 'SARIMA', 'XGBoost', 'Seasonal naive']; by-horizon rows 12, forecasts per row=[8]",
+   "status": "Pass"
+  },
+  {
+   "id": "M10",
+   "level": "Module",
+   "case": "Rolling-origin evaluation design",
+   "expected": "8 cutoffs (Feb to Sep 2018), targets Mar to Dec 2018, 3 horizons, 96 forecasts",
+   "actual": "8 cutoffs, targets 2018-03-31 to 2018-12-31, 96 forecasts",
+   "status": "Pass"
+  },
+  {
+   "id": "I1",
+   "level": "Integration",
+   "case": "Region totals add up to overall sales",
+   "expected": "Equal",
+   "actual": "2,261,536.78 vs 2,261,536.78",
+   "status": "Pass"
+  },
+  {
+   "id": "I2",
+   "level": "Integration",
+   "case": "Category totals add up to overall sales",
+   "expected": "Equal",
+   "actual": "2,261,536.78 vs 2,261,536.78",
+   "status": "Pass"
+  },
+  {
+   "id": "I3",
+   "level": "Integration",
+   "case": "Monthly series total equals overall sales",
+   "expected": "Equal",
+   "actual": "2,261,536.78 vs 2,261,536.78",
+   "status": "Pass"
+  },
+  {
+   "id": "I4",
+   "level": "Integration",
+   "case": "Weekly series total equals overall sales",
+   "expected": "Equal",
+   "actual": "2,261,536.78 vs 2,261,536.78",
+   "status": "Pass"
+  },
+  {
+   "id": "I5",
+   "level": "Integration",
+   "case": "Flagged weeks exist in the 209-week series",
+   "expected": "All 17 dates present",
+   "actual": "17 of 17",
+   "status": "Pass"
+  },
+  {
+   "id": "I6",
+   "level": "Integration",
+   "case": "Cluster file sub-categories match the dataset",
+   "expected": "Same 17 names",
+   "actual": "match=True",
+   "status": "Pass"
+  },
+  {
+   "id": "I7",
+   "level": "Integration",
+   "case": "Saved scaler and K-Means reproduce the exported label of every sub-category (original feature order)",
+   "expected": "17 of 17 predicted labels equal the exported labels, matched by sub-category",
+   "actual": "feature order ok=True; 17 of 17 labels match",
+   "status": "Pass"
+  },
+  {
+   "id": "I8",
+   "level": "Integration",
+   "case": "Saved evaluation can be reproduced: seasonal naive for all rows and XGBoost for the September 2018 cutoff",
+   "expected": "All recomputed forecasts equal the saved ones",
+   "actual": "seasonal naive mismatches=0; XGBoost mismatches=0",
+   "status": "Pass"
+  },
+  {
+   "id": "I9",
+   "level": "Integration",
+   "case": "future_forecast.csv equals the forecast of the selected model recomputed from the data",
+   "expected": "Equal within 0.05",
+   "actual": "model=Prophet; recomputed [42990.53, 31248.16, 81267.01] vs saved [42990.53, 31248.16, 81267.01]",
+   "status": "Pass"
+  },
+  {
+   "id": "S1",
+   "level": "System",
+   "case": "Open page: Home",
+   "expected": "Page renders without exception",
+   "actual": "exceptions=0, metrics=4, 0.5s",
+   "status": "Pass"
+  },
+  {
+   "id": "S2",
+   "level": "System",
+   "case": "Open page: Executive Dashboard",
+   "expected": "Page renders without exception",
+   "actual": "exceptions=0, metrics=6, 0.5s",
+   "status": "Pass"
+  },
+  {
+   "id": "S3",
+   "level": "System",
+   "case": "Open page: Forecast Explorer",
+   "expected": "Page renders without exception",
+   "actual": "exceptions=0, metrics=3, 0.4s",
+   "status": "Pass"
+  },
+  {
+   "id": "S4",
+   "level": "System",
+   "case": "Open page: Anomaly Detection",
+   "expected": "Page renders without exception",
+   "actual": "exceptions=0, metrics=4, 0.6s",
+   "status": "Pass"
+  },
+  {
+   "id": "S5",
+   "level": "System",
+   "case": "Open page: Demand Segmentation",
+   "expected": "Page renders without exception",
+   "actual": "exceptions=0, metrics=4, 0.4s",
+   "status": "Pass"
+  },
+  {
+   "id": "S6",
+   "level": "System",
+   "case": "Open page: Model Performance",
+   "expected": "Page renders without exception",
+   "actual": "exceptions=0, metrics=4, 0.4s",
+   "status": "Pass"
+  },
+  {
+   "id": "W1",
+   "level": "White box",
+   "case": "get_best_model_row: valid columns, non-empty table with a known minimum",
+   "expected": "Returns the lowest-RMSE row (model B)",
+   "actual": "B",
+   "status": "Pass"
+  },
+  {
+   "id": "W2",
+   "level": "White box",
+   "case": "get_best_model_row: missing columns",
+   "expected": "Returns None",
+   "actual": "None",
+   "status": "Pass"
+  },
+  {
+   "id": "W3",
+   "level": "White box",
+   "case": "get_best_model_row: required columns but empty table",
+   "expected": "Returns None",
+   "actual": "None",
+   "status": "Pass"
+  },
+  {
+   "id": "W4",
+   "level": "White box",
+   "case": "trailing_zscore: weeks whose reference weeks have zero spread",
+   "expected": "Not scored (NaN); no division error",
+   "actual": "z[4]=nan, z[9]=nan",
+   "status": "Pass"
+  },
+  {
+   "id": "B1",
+   "level": "Black box",
+   "case": "Executive Dashboard KPIs with no filter",
+   "expected": "Total Sales $2,261,537; Orders 4,922; Customers 793; Products 1,861; Average Order Value $459.48",
+   "actual": "Total Sales=$2,261,537; Orders=4,922; Customers=793; Products=1,861; Average Order Value=$459.48; Sales Growth=20.30%",
+   "status": "Pass"
+  },
+  {
+   "id": "B2",
+   "level": "Black box",
+   "case": "Filter Region = West",
+   "expected": "Total Sales $710,220; Average Order Value = West sales / West distinct orders",
+   "actual": "Total Sales=$710,220, AOV=$447.52 (expected $447.52)",
+   "status": "Pass"
+  },
+  {
+   "id": "B3",
+   "level": "Black box",
+   "case": "Filter Region = West and Category = Technology",
+   "expected": "Sales, orders and average order value equal the same subset calculated from the data",
+   "actual": "displayed ('$247,405', '483', '$512.23'); expected ('$247,405', '483', '$512.23')",
+   "status": "Pass"
+  },
+  {
+   "id": "B4",
+   "level": "Black box",
+   "case": "Forecast Explorer, Overall Sales, horizon 1, 2 and 3",
+   "expected": "Displayed row count, dates and values equal the first h rows of future_forecast.csv",
+   "actual": "h=1: rows=1, dates and values match=True; h=2: rows=2, dates and values match=True; h=3: rows=3, dates and values match=True",
+   "status": "Pass"
+  },
+  {
+   "id": "B5",
+   "level": "Black box",
+   "case": "Forecast Explorer, each of the 7 categories and regions, horizons 1, 2 and 3 (21 selections)",
+   "expected": "Displayed rows, dates and values equal the rows of segment_forecasts.csv for that segment",
+   "actual": "21 selections checked; mismatches: none",
+   "status": "Pass"
+  },
+  {
+   "id": "B10",
+   "level": "Black box",
+   "case": "Forecast Explorer, Region = South, horizon 2 months",
+   "expected": "Exactly two rows, 31 Jan and 28 Feb 2019, with the dates and amounts of segment_forecasts.csv",
+   "actual": "2 rows; ['2019-01-31', '2019-02-28']; amounts ['$6,931.22', '$1,448.67']",
+   "status": "Pass"
+  },
+  {
+   "id": "B6",
+   "level": "Black box",
+   "case": "Sidebar dataset summary",
+   "expected": "Shows the full labels '9,800 Order Lines' and '2015\u20132018'; shows neither 9,994 nor 2014",
+   "actual": "shows 9,800 Order Lines and 2015\u20132018",
+   "status": "Pass"
+  },
+  {
+   "id": "B7",
+   "level": "Black box",
+   "case": "Segmentation page card label and value",
+   "expected": "Card named 'Mean of 17 Subcategory Averages' shows $430.17 (each average is sales per order line); the all-lines average is $230.77",
+   "actual": "Sub Categories=17; Demand Segments=4; Total Sales=$2,261,537; Mean of 17 Subcategory Averages=$430.17; all-lines average = $230.77",
+   "status": "Pass"
+  },
+  {
+   "id": "B8",
+   "level": "Black box",
+   "case": "Segmentation page wording",
+   "expected": "Shows 'Lower-Revenue Subcategories' and 'Proposed Stocking Approaches'; no 'Low Demand'",
+   "actual": "proposals heading=True; old label present=False",
+   "status": "Pass"
+  },
+  {
+   "id": "B9",
+   "level": "Black box",
+   "case": "Model Performance page shows the selected model and its metrics from the file",
+   "expected": "Selected model and MAE, RMSE and MAPE equal the best row of model_comparison.csv",
+   "actual": "Selected Model=Prophet; MAE=10410.89; RMSE=15167.56; MAPE=14.94%",
+   "status": "Pass"
+  }
+ ],
+ "file_hashes": {
+  "app.py": "1714ea189350",
+  "retailpulse_pipeline.py": "f718ad2691f8",
+  "run_corrected_pipeline.py": "4d7baa344c63",
+  "run_tests.py": "d6da53ffe0d9",
+  "data/train.csv": "dbb0f167b27c"
+ }
+}

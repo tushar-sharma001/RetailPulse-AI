@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -213,13 +214,13 @@ with st.sidebar:
         """
 **Dataset**
 
-• 9,994 Orders
+• 9,800 Order Lines
 
 • 3 Categories
 
 • 4 Regions
 
-• 2014–2017
+• 2015–2018
 """
     )
 
@@ -390,7 +391,11 @@ elif page == "Executive Dashboard":
 
     total_products = filtered_sales["Product ID"].nunique()
 
-    average_order = filtered_sales["Sales"].mean()
+    # average order value = total sales divided by the number of DISTINCT orders in the selection
+    orders_in_view = filtered_sales["Order ID"].nunique()
+    average_order = (
+        filtered_sales["Sales"].sum() / orders_in_view
+    ) if orders_in_view else 0.0
 
     average_shipping = (
 
@@ -477,7 +482,9 @@ elif page == "Executive Dashboard":
 
         "Average Order Value",
 
-        f"${average_order:.2f}"
+        f"${average_order:.2f}",
+
+        help="Total sales divided by the number of distinct orders in the selection"
 
     )
 
@@ -982,6 +989,14 @@ elif page == "Forecast Explorer":
 
                 st.metric(label, "N/A")
 
+    if forecast_type != "Overall Sales":
+
+        st.caption(
+            "Category and region forecasts use the same method as the overall forecast "
+            "but were not validated separately. They are indicative only and do not add "
+            "up to the overall forecast."
+        )
+
     st.subheader("Forecast Results")
 
     st.dataframe(
@@ -1024,7 +1039,7 @@ RMSE : {best_row['RMSE']:.2f}
 
 MAPE : {best_row['MAPE']:.2f}%
 
-This model achieved the lowest forecasting error and is recommended for production deployment.
+This model had the lowest pooled RMSE in the rolling-origin evaluation (1 to 3 months ahead).
 
 """
 
@@ -1089,7 +1104,7 @@ elif page == "Anomaly Detection":
     c1, c2, c3, c4 = st.columns(4)
 
     c1.metric(
-        "Detected Anomalies",
+        "Weeks Flagged",
         total_anomalies
     )
 
@@ -1104,7 +1119,7 @@ elif page == "Anomaly Detection":
     )
 
     c4.metric(
-        "Average Anomaly",
+        "Average Flagged Week",
         f"${average_sale:,.0f}"
     )
 
@@ -1170,7 +1185,7 @@ elif page == "Anomaly Detection":
 
             ),
 
-            name="Anomalies"
+            name="Flagged weeks"
 
         )
 
@@ -1180,7 +1195,7 @@ elif page == "Anomaly Detection":
 
         template="plotly_white",
 
-        title="Weekly Sales with Detected Anomalies",
+        title="Weekly Sales with Flagged Weeks (Isolation Forest)",
 
         title_x=0.5,
 
@@ -1196,7 +1211,7 @@ elif page == "Anomaly Detection":
 
     )
 
-    st.subheader("Detected Anomalies")
+    st.subheader("Flagged Weeks")
 
     display = anomalies.copy()
 
@@ -1232,13 +1247,13 @@ elif page == "Anomaly Detection":
 
 ### Key Observations
 
-• Significant sales spikes generally align with promotional or seasonal events.
+• Isolation Forest was set to flag about 8% of weeks, so the number of flagged weeks follows from that setting.
 
-• Sudden sales drops may indicate inventory shortages or reduced customer demand.
+• A flag marks an unusual week for review. It does not say why the week was unusual.
 
-• Monitoring these anomalies helps improve inventory planning and forecasting.
+• Possible causes to check include promotions, holiday periods, bulk orders or stock shortages.
 
-• Weekly anomaly tracking allows early identification of unexpected business events.
+• No independent review of flagged and unflagged weeks has been done, so detection accuracy is not known.
 
 """)
 
@@ -1304,7 +1319,7 @@ elif page == "Anomaly Detection":
 
             color="Count",
 
-            title="Detected Anomalies by Month"
+            title="Flagged Weeks by Month"
 
         )
 
@@ -1362,8 +1377,9 @@ elif page == "Demand Segmentation":
     )
 
     c4.metric(
-        "Average Order Value",
-        f"${avg_order:.2f}"
+        "Mean of 17 Subcategory Averages",
+        f"${avg_order:.2f}",
+        help="Each subcategory's average is its sales per order line. Every subcategory counts equally, so this is not the all-lines average ($2,261,536.78 / 9,800 = $230.77) and not sales per order."
     )
 
     st.divider()
@@ -1514,17 +1530,21 @@ elif page == "Demand Segmentation":
 
     )
 
-    st.subheader("Inventory Recommendations")
+    st.subheader("Proposed Stocking Approaches")
+
+    st.caption(
+        "These are proposals based on revenue, growth and variability only. "
+        "The data has neither units sold nor stock on hand, so it cannot show how much "
+        "stock to hold. Check each proposal against unit and inventory data before use."
+    )
 
     st.markdown("""
-
-| Demand Segment | Recommended Strategy |
-|----------------|----------------------|
-| High Volume Stable | Maintain high inventory and prioritize replenishment. |
-| Growing Demand | Increase stock gradually to support future demand. |
-| Seasonal Products | Plan inventory before peak demand periods. |
-| Low Demand | Maintain lean inventory and review pricing strategies. |
-
+| Segment | Proposed approach |
+|---------|-------------------|
+| Core Revenue Drivers | Consider high inventory and priority replenishment. |
+| Fast Growing Products | Consider increasing stock gradually and monitoring growth. |
+| Lower-Revenue Subcategories | Consider lean stock and a review of the product range. |
+| Premium High-Value Products | Consider moderate stock with close monitoring. |
 """)
 
     st.download_button(
@@ -1543,12 +1563,11 @@ elif page == "Demand Segmentation":
 
 ### Executive Summary
 
-Demand segmentation helps identify which products require aggressive stocking,
-which products should be monitored closely, and which products may require
-inventory optimization.
+The segments group sub-categories by revenue, revenue growth, variability and
+average sales per order line. They show where planners may want to look first.
 
-Using clustering allows planners to allocate warehouse space and procurement
-budgets more efficiently.
+Units sold and stock on hand are not in the data, so they are needed before
+any stock level or purchase budget is set.
 
 """)
 
@@ -1742,6 +1761,16 @@ elif page == "Model Performance":
 
     )
 
+    if os.path.exists("outputs/model_comparison_by_horizon.csv"):
+
+        st.subheader("Errors by Forecast Horizon")
+
+        st.dataframe(
+            pd.read_csv("outputs/model_comparison_by_horizon.csv"),
+            use_container_width=True,
+            hide_index=True
+        )
+
     st.subheader("Model Ranking")
 
     leaderboard = ranking.copy()
@@ -1782,17 +1811,12 @@ f"""
 
 **{best_model_row['Model']}**
 
-This model achieved the lowest prediction error across the evaluation metrics.
+This model had the lowest pooled RMSE when every model forecast 1, 2 and 3 months
+ahead from each of 8 forecast origins (March to December 2018 targets), using only
+the data available at each origin.
 
-It provides the best balance between:
-
-- Forecast Accuracy
-- Model Stability
-- Generalization
-- Business Reliability
-
-This makes it the preferred model for retail demand forecasting
-and inventory planning.
+The differences between the top models are small and rest on 8 origins, so treat
+the ranking as indicative.
 
 """
 
@@ -1820,6 +1844,11 @@ strong seasonal behaviour and holiday effects.
 
 A machine learning model capable of learning complex nonlinear
 relationships using engineered time-series features.
+
+---
+### Seasonal naive (baseline)
+Forecasts each month as the sales of the same month last year.
+A model should beat this simple rule to be worth using.
 
 """)
 
