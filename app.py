@@ -1,4 +1,7 @@
 import os
+import json
+import subprocess
+from datetime import datetime, timezone
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -173,6 +176,54 @@ def get_best_model_row(df: pd.DataFrame):
 
 comparison_is_valid = validate_comparison_df(comparison)
 
+
+# ----------------------------------------------------
+# Deployment verification: inspect the running checkout
+# ----------------------------------------------------
+
+def get_deployment_info():
+    """Read Git metadata from the environment running this Streamlit app.
+
+    This reports the checkout visible to the running process. It does not
+    independently prove that a hosting provider has finished deploying it.
+    """
+    repo_dir = os.path.dirname(os.path.abspath(__file__))
+
+    def git(*args):
+        try:
+            result = subprocess.run(
+                ["git", "-C", repo_dir, *args],
+                capture_output=True,
+                text=True,
+                timeout=5,
+                check=True,
+            )
+            return result.stdout.strip()
+        except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
+            return None
+
+    commit_sha = git("rev-parse", "HEAD")
+    status_output = git("status", "--porcelain")
+    return {
+        "repository": git("remote", "get-url", "origin"),
+        "branch": git("branch", "--show-current"),
+        "commit_sha": commit_sha,
+        "commit_short_sha": commit_sha[:7] if commit_sha else None,
+        "commit_message": git("log", "-1", "--format=%s"),
+        "commit_timestamp": git("log", "-1", "--format=%cI"),
+        "working_tree": (
+            "clean" if status_output == "" else
+            "modified" if status_output is not None else
+            "unavailable"
+        ),
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "verification_scope": (
+            "Git metadata read from the checkout running this Streamlit process. "
+            "Compare commit_sha with the intended GitHub commit to verify deployment."
+        ),
+    }
+
+
 # ----------------------------------------------------
 # Sidebar
 # ----------------------------------------------------
@@ -227,6 +278,36 @@ with st.sidebar:
     st.divider()
 
     st.caption("Version 1.0")
+
+    # This panel reports the Git checkout visible to the running app.
+    # A missing SHA means the hosting environment did not expose Git metadata.
+    with st.expander("Deployment verification", expanded=False):
+        deployment_info = get_deployment_info()
+
+        st.caption("Runtime checkout evidence")
+        if deployment_info["commit_sha"]:
+            st.success("Git commit metadata detected")
+            st.code(deployment_info["commit_sha"], language=None)
+        else:
+            st.warning(
+                "Git commit SHA is unavailable in this runtime. "
+                "The host may have omitted the .git directory or Git executable."
+            )
+
+        st.write("**Repository:**", deployment_info["repository"] or "Unavailable")
+        st.write("**Branch:**", deployment_info["branch"] or "Unavailable")
+        st.write("**Commit:**", deployment_info["commit_message"] or "Unavailable")
+        st.write("**Commit time:**", deployment_info["commit_timestamp"] or "Unavailable")
+        st.write("**Working tree:**", deployment_info["working_tree"] or "Unavailable")
+        st.write("**Checked at (UTC):**", deployment_info["checked_at_utc"])
+        st.caption(deployment_info["verification_scope"])
+
+        st.download_button(
+            "Download verification evidence (JSON)",
+            data=json.dumps(deployment_info, indent=2),
+            file_name="retailpulse-deployment-evidence.json",
+            mime="application/json",
+        )
 
 
 # ----------------------------------------------------
@@ -304,19 +385,19 @@ and support inventory planning using machine learning.
         st.markdown("""
 
         Python
-        
+
         Streamlit
-        
+
         Pandas
-        
+
         Plotly
-        
+
         XGBoost
-        
+
         Prophet
-        
+
         SARIMA
-        
+
         Scikit-learn
 
         """)
